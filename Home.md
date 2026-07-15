@@ -2,7 +2,7 @@
 
 This wiki mirrors the repository documentation from docs/ and the Compose example notes.
 
-Source commit: [d95d622](https://github.com/lyonbrown4d/regimux/tree/d95d622cd7144457d31fd067862e80b580b210b4)
+Source commit: [934e2bd](https://github.com/lyonbrown4d/regimux/tree/934e2bd)
 
 ## Chinese
 
@@ -12,6 +12,7 @@ Source commit: [d95d622](https://github.com/lyonbrown4d/regimux/tree/d95d622cd71
 - [存储](zh-storage)
 - [调度器](zh-scheduler)
 - [设计](zh-design)
+- [性能与资源基线](zh-performance)
 - [Roadmap](zh-roadmap)
 
 ## English
@@ -22,6 +23,7 @@ Source commit: [d95d622](https://github.com/lyonbrown4d/regimux/tree/d95d622cd71
 - [Storage](en-storage)
 - [Scheduler](en-scheduler)
 - [Design](en-design)
+- [Performance and resource baseline](en-performance)
 - [Roadmap](en-roadmap)
 
 ## Examples

@@ -16,6 +16,7 @@ Container registry, Go modules, npm, PyPI, Maven, and dist are first-class depen
 ## Reference
 
 - [Design](en-design): architecture and protocol overview.
+- [Performance and resource baseline](en-performance): integration validation, k6 Smoke results, and CPU, memory, and I/O samples.
 - [Roadmap](en-roadmap): planned work and non-goals.
 - [Releases](en-releases): CI, GoReleaser, packages, and Docker images.
 - [Compose](en-compose): runnable Docker Compose examples.

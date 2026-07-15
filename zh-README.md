@@ -16,6 +16,7 @@ container registry、Go modules、npm、PyPI、Maven 和 dist 都是一等依赖
 ## 参考
 
 - [设计](zh-design)：架构和协议设计。
+- [性能与资源基线](zh-performance)：集成测试、k6 Smoke 指标以及 CPU、内存和 I/O 采样。
 - [Roadmap](zh-roadmap)：计划工作和非目标。
 - [发布](zh-releases)：CI、GoReleaser、包产物和 Docker 镜像。
 - [Compose](zh-compose)：可运行的 Docker Compose 示例。
