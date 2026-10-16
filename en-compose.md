@@ -1,6 +1,6 @@
 # Docker Compose
 
-Compose examples live under [examples/compose](https://github.com/lyonbrown4d/regimux/tree/master/examples/compose). They use the released GHCR image by default:
+Compose examples live under [examples/compose](https://github.com/lyonbrown4d/regimux/tree/main/examples/compose). They use the released GHCR image by default:
 
 ```text
 ghcr.io/lyonbrown4d/regimux:latest

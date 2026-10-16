@@ -1,6 +1,6 @@
 # Docker Compose
 
-Compose 示例位于 [examples/compose](https://github.com/lyonbrown4d/regimux/tree/master/examples/compose)。它们默认使用已经发布到 GHCR 的镜像：
+Compose 示例位于 [examples/compose](https://github.com/lyonbrown4d/regimux/tree/main/examples/compose)。它们默认使用已经发布到 GHCR 的镜像：
 
 ```text
 ghcr.io/lyonbrown4d/regimux:latest

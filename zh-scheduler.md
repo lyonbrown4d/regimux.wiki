@@ -17,13 +17,16 @@ RegiMux 使用 `gocron` 执行依赖代理后台任务，并通过 worker 池限
 
 ## 清理
 
-清理任务会删除超过 `scheduler.cleanup.unused_for` 未访问的缓存 blob 对象。
+统一入口调度各生态的清理 SPI，由 container、Go、npm、PyPI、Maven 和 dist 各自维护逻辑包分组。清理先按闲置时间规划整组 metadata，再回收没有任何剩余引用的共享对象。例如 Maven 同一 release 的 JAR、POM、校验文件与签名一起淘汰；PyPI 文件与其匹配的 metadata/sidecar 成组，项目索引独立，不从不透明文件名推断 release。
+
+默认每天北京时间凌晨 03:00 执行，保留最近七天使用过的组：
 
 ```hcl
 scheduler {
   cleanup {
     enabled = true
-    interval = "1h"
+    cron = "0 3 * * *"
+    timezone = "Asia/Shanghai"
     unused_for = "168h"
     max_deletes = 1000
     max_bytes = 10737418240
@@ -32,8 +35,17 @@ scheduler {
 }
 ```
 
-设置 `max_bytes` 和 `target_bytes` 后，RegiMux 会按最近访问时间优先淘汰未受保护的 blob，直到对象缓存达到目标水位或触达扫描/删除限制。
+正数 `interval` 可覆盖 cron，以兼容原有配置。`dry_run = true` 用于先审查计划；`max_scan` 按逻辑包组计数，`max_deletes` 限制候选对象数量，但允许单个超大组完整结束。`max_scan` 或 `max_bytes` 为零表示该项不限额。缓存 freshness TTL 与闲置保留时间独立，仍在使用的包不会仅因 freshness 到期被淘汰。
 
+同一任务支持 local、S3 等对象存储，只删除配置前缀内无引用的对象。RegiMux 缓存前缀应关闭 bucket lifecycle 自动过期，以保持 metadata 与对象一致。多实例部署使用 Redis/Valkey，并开启调度器分布式锁及 `scheduler.cleanup.distributed = true`。删除对象前重新核对访问时间与引用；与最终检查竞态的新写入可能需要重新回源。
+
+手动触发同一个全生态任务：
+
+```sh
+curl -X POST -H 'Accept: application/json' http://localhost:8080/admin/scheduler/cleanup
+```
+
+按部署配置提供 admin Basic 凭据及 CSRF cookie/token。成功调度返回 `202 Accepted` 和 `{"status":"accepted","scope":"all"}`；Admin 页面表单继续返回 HTML。
 ## Mirror 探测
 
 实现 `probe` 的 runtime 可以调度 mirror 健康检查，并持久化 endpoint 健康状态。container alias 会用它做基于延迟的 blob mirror 选择：

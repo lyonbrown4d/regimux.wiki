@@ -356,6 +356,8 @@ container runtime 对同 key 的上游 token、manifest、blob store 和 tag ind
 
 Go、npm、PyPI、Maven 和 dist 的不可变响应缓存共用 `internal/artifactcache.Store`。这个组件把 metadata、object store 和 `FillTracker` 收敛成一个可注入的缓存服务；各生态仍保留自己的路由、cache key、上游请求和内容改写逻辑。`FillTracker` 在单进程内使用 `collectionx` 并发 map 合并同 key 的填充，避免同一副本内重复回源。
 
+Maven 自 v1.3.5 起先交付完整且已验证的本地 replay，再由已有 `ants` 的非阻塞池完成缓存写回：最多 8 个任务、无排队；任务总期限 5 分钟、写回期限 30 秒。池满时校验并交付上游内容、旁路缓存。同对象请求在访问远端缓存前复用 pending replay；此时 `X-Mirror-Cache: hit` 不表示远端持久化已经结束。分布式 fill lease 持续续期至写回结束。等待者全部在 ready 前退出时取消填充；ready 后写回独立于请求取消。服务关闭取消任务并最多等待 5 秒，replay 最后一个读取句柄关闭后才删除。后台 refresh 仍等待完整持久化。
+
 当 `cache.backend` 配置为 Redis 或 Valkey 时，`internal/cache/backend.LeaseBackend` 会提供分布式 lease。第一个拿到 lease 的副本负责回源并提交 object/metadata；其他副本等待共享 object store 中出现已提交对象后再返回缓存命中。lease 只负责协调并发填充，不替代 SQL metadata 或 object store。多副本部署仍需要共享 MySQL/PostgreSQL metadata 和共享 S3/SFTP object store。
 
 container blob streaming 使用同一类分布式 lease，但执行模型不同：owner 副本会在持有 blob fill lease 时边回源、边返回客户端、边写入 object store；其他副本等待 owner 提交 blob metadata 后从共享对象存储读取。未命中的 range 请求也会等待完整 blob 填充完成，再从本地对象切片返回。若 Redis/Valkey 不可用，服务会保留本地并发合并能力并继续可用，但不同副本之间可能重复回源。

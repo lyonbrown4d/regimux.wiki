@@ -17,13 +17,16 @@ The scheduler does not own ecosystem-specific dependency fetch logic. Ecosystem 
 
 ## Cleanup
 
-Cleanup removes cached blob objects that have not been accessed for `scheduler.cleanup.unused_for`.
+One scheduler entry delegates logical package grouping to each ecosystem's cleanup SPI: container, Go, npm, PyPI, Maven, and dist. It removes selected metadata groups together, then sweeps shared objects only when no metadata references remain. Maven release JARs, POMs, checksums and signatures are evicted together. PyPI groups each file with matching metadata and known sidecars; project indexes stay separate and opaque filenames do not imply release groups.
+
+The default schedule is daily at 03:00 China Standard Time, retaining groups used within seven days:
 
 ```hcl
 scheduler {
   cleanup {
     enabled = true
-    interval = "1h"
+    cron = "0 3 * * *"
+    timezone = "Asia/Shanghai"
     unused_for = "168h"
     max_deletes = 1000
     max_bytes = 10737418240
@@ -32,8 +35,17 @@ scheduler {
 }
 ```
 
-When `max_bytes` and `target_bytes` are set, RegiMux evicts least-recently-accessed unprotected blobs until the object cache reaches the target or the scan/delete limits are reached.
+A positive `interval` overrides cron for compatibility. Review plans with `dry_run = true`. `max_scan` counts logical groups, and `max_deletes` bounds candidate objects while allowing one oversized group to finish. Zero `max_scan` or `max_bytes` leaves that limit unbounded. Freshness TTL is independent of idle retention.
 
+The same job supports local and S3-compatible storage and deletes only unreferenced keys under the configured prefix. Disable bucket lifecycle expiry for the RegiMux cache prefix so metadata and objects stay coordinated. For multiple replicas, configure Redis/Valkey, the scheduler distributed lock, and `scheduler.cleanup.distributed = true`. Access and references are checked again before deletion; writes racing with that final check may need a refetch.
+
+Trigger the same all-ecosystem cleanup through the Admin API:
+
+```sh
+curl -X POST -H 'Accept: application/json' http://localhost:8080/admin/scheduler/cleanup
+```
+
+Supply configured admin Basic credentials and any required CSRF cookie/token. Scheduling returns `202 Accepted` with `{"status":"accepted","scope":"all"}`; the existing Admin form still returns HTML.
 ## Mirror Probing
 
 Runtimes that implement `probe` can schedule mirror health checks and persist endpoint health. Container aliases use this for latency-aware blob mirror selection:
